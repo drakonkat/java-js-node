@@ -969,7 +969,7 @@ This project is distributed under the **ISC** license.
 ```
 ISC License
 
-Copyright (c) NodeJavaRunner Team
+Copyright (c) TND Team
 
 Permission to use, copy, modify, and/or distribute this software for any
 purpose with or without fee is hereby granted, provided that the above
@@ -991,7 +991,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 If you encounter problems or have questions:
 
 1. Check the [Troubleshooting](#-troubleshooting) section
-2. Review the examples in `example-usage.js`
+2. Review the examples in `test.js`
 3. Open an issue on GitHub with problem details
 
-**Made with ❤️ by NodeJavaRunner Team**
+**Made with ❤️ by TND Team**
