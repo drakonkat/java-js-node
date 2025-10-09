@@ -29,11 +29,11 @@ Before you begin, make sure you have:
 ```bash
 # Fork the repository on GitHub
 # Clone your fork
-git clone https://github.com/YOUR_USERNAME/node-java-runner.git
-cd node-java-runner
+git clone https://github.com/YOUR_USERNAME/java-js-runner.git
+cd java-js-runner
 
 # Add the original repository as remote
-git remote add upstream https://github.com/ORIGINAL_REPO/node-java-runner.git
+git remote add upstream https://github.com/ORIGINAL_REPO/java-js-runner.git
 ```
 
 ### 3. Install dependencies
@@ -112,7 +112,7 @@ Go to GitHub and create a Pull Request from your branch to the main repository. 
 ### Project structure
 
 ```
-node-java-runner/
+java-js-runner/
 ├── lib/                    # Main code
 │   └── NodeJavaRunner.js  # Main runner class
 ├── test/                  # JAR files for testing
@@ -373,7 +373,7 @@ Found a bug? Help us reproduce and fix it!
 - **Node.js**: [version]
 - **Operating system**: [Windows/macOS/Linux]
 - **Java**: [version, if relevant]
-- **node-java-runner**: [version]
+- **java-js-runner**: [version]
 
 ## Logs/Errors
 [Include relevant logs or error messages]

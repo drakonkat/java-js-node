@@ -1,6 +1,6 @@
 /**
  * Node Java Runner - A Node.js module to run Java JAR files from URLs or local paths with enhanced features
- * @module node-java-runner
+ * @module java-js-runner
  */
 
 const NodeJavaRunner = require('./lib/NodeJavaRunner');

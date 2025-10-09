@@ -1,6 +1,6 @@
-# Node Java Runner
+# Java JS Node
 
-[![npm version](https://badge.fury.io/js/node-java-runner.svg)](https://badge.fury.io/js/node-java-runner)
+[![npm version](https://badge.fury.io/js/java-js-node.svg)](https://badge.fury.io/js/java-js-node)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D14.0.0-brightgreen.svg)](https://nodejs.org/)
 
@@ -21,7 +21,7 @@ An advanced Node.js module for running Java JAR files from local paths or URLs w
 ## 📦 Installation
 
 ```bash
-npm install node-java-runner
+npm install java-js-node
 ```
 
 ### System Requirements
@@ -34,7 +34,7 @@ npm install node-java-runner
 ## 🎯 Quick Start
 
 ```javascript
-const { runJar } = require('node-java-runner');
+const { runJar } = require('java-js-node');
 
 // Run a local JAR
 const result = await runJar('./test/helloworld-1.0.0-SNAPSHOT.jar');
@@ -48,7 +48,7 @@ console.log('Output:', result.stdout);
 
 #### Hello World - The first step
 ```javascript
-const { runJar } = require('node-java-runner');
+const { runJar } = require('java-js-node');
 
 // Basic execution with security validation
 async function helloWorld() {
@@ -66,7 +66,7 @@ async function helloWorld() {
 
 #### JAR with simple arguments
 ```javascript
-const { runJar } = require('node-java-runner');
+const { runJar } = require('java-js-node');
 
 async function runWithArgs() {
     // Run JAR with configuration parameters
@@ -79,7 +79,7 @@ async function runWithArgs() {
 
 #### Spring Boot web application
 ```javascript
-const { runJar } = require('node-java-runner');
+const { runJar } = require('java-js-node');
 
 async function startSpringApp() {
     console.log('🚀 Starting Spring Boot application...');
@@ -106,7 +106,7 @@ async function startSpringApp() {
 
 #### Batch processing with validation
 ```javascript
-const { runJar } = require('node-java-runner');
+const { runJar } = require('java-js-node');
 
 async function processBatch() {
     // ✅ Always validate before execution
@@ -130,7 +130,7 @@ async function processBatch() {
 
 #### Sequential Pattern - One after another
 ```javascript
-const { create } = require('node-java-runner');
+const { create } = require('java-js-node');
 
 async function sequentialExecution() {
     const runner = create({ debug: true });
@@ -165,7 +165,7 @@ async function sequentialExecution() {
 
 #### Parallel Pattern - Simultaneous execution
 ```javascript
-const { create } = require('node-java-runner');
+const { create } = require('java-js-node');
 
 async function parallelExecution() {
     const runner = create({ debug: true });
@@ -212,7 +212,7 @@ async function parallelExecution() {
 
 #### CI/CD Pipeline with validation and testing
 ```javascript
-const { create, validateJar } = require('node-java-runner');
+const { create, validateJar } = require('java-js-node');
 
 async function cicdPipeline() {
     const runner = create({
@@ -268,7 +268,7 @@ async function cicdPipeline() {
 
 #### Microservices with advanced error handling
 ```javascript
-const { create, JavaRunnerError } = require('node-java-runner');
+const { create, JavaRunnerError } = require('java-js-node');
 
 class ServiceManager {
     constructor() {
@@ -349,7 +349,7 @@ These practical examples show how to use Node Java Runner in real scenarios, fro
 ### Custom Configuration
 
 ```javascript
-const { create } = require('node-java-runner');
+const { create } = require('java-js-node');
 
 // Create an instance with custom options
 const runner = create({
@@ -392,7 +392,7 @@ Listeners allow you to capture JAR output in real-time during execution, useful 
 ### Basic Listener - Console Logging
 
 ```javascript
-const { create } = require('node-java-runner');
+const { create } = require('java-js-node');
 
 async function esempioListenerBasico() {
    // Create the runner with custom configuration
@@ -426,7 +426,7 @@ async function esempioListenerBasico() {
 ### Advanced Listener - Logging with Timestamp and Categorization
 
 ```javascript
-const { create } = require('node-java-runner');
+const { create } = require('java-js-node');
 
 async function esempioListenerAvanzato() {
    const runner = create({
@@ -473,7 +473,7 @@ async function esempioListenerAvanzato() {
 ### Init Integration - Custom Logger
 
 ```javascript
-const { create } = require('node-java-runner');
+const { create } = require('java-js-node');
 const fs = require('fs').promises;
 
 class CustomLogger {
@@ -538,7 +538,7 @@ async function esempioIntegrazioneInit() {
 ### Practical Use Case - Performance Monitoring with Metrics
 
 ```javascript
-const { create } = require('node-java-runner');
+const { create } = require('java-js-node');
 
 class PerformanceMonitor {
    constructor() {
@@ -753,18 +753,18 @@ The module supports the following environment variables for configuration:
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `JAVA_RUNNER_WORKDIR` | Custom working directory | `./runtime` |
-| `JAVA_RUNNER_JRE_MAJOR` | Major Java version | `17` |
-| `JAVA_RUNNER_DEBUG` | Enable debug logging | `false` |
+| `JAVA_JS_NODE_WORKDIR` | Custom working directory | `./runtime` |
+| `JAVA_JS_NODE_JRE_MAJOR` | Major Java version | `17` |
+| `JAVA_JS_NODE_DEBUG` | Enable debug logging | `false` |
 | `JAVA_HOME` | Custom Java installation directory | - |
 
 ### Environment Configuration Example
 
 ```bash
 # Configuration via environment variables
-export JAVA_RUNNER_DEBUG=true
-export JAVA_RUNNER_WORKDIR=/tmp/java-runner
-export JAVA_RUNNER_JRE_MAJOR=11
+export JAVA_JS_NODE_DEBUG=true
+export JAVA_JS_NODE_WORKDIR=/tmp/java-js-node
+export JAVA_JS_NODE_JRE_MAJOR=11
 export JAVA_HOME=/opt/jdk-17
 
 node my-app.js
@@ -850,7 +850,7 @@ node my-app.js
 ### Use Case: Web server with remote JAR
 
 ```javascript
-const { runJar } = require('node-java-runner');
+const { runJar } = require('java-js-node');
 
 async function startRemoteServer() {
     try {
@@ -872,7 +872,7 @@ async function startRemoteServer() {
 ### Use Case: CI/CD Pipeline
 
 ```javascript
-const { create, validateJar } = require('node-java-runner');
+const { create, validateJar } = require('java-js-node');
 
 async function deployApplication() {
     const runner = create({
@@ -908,7 +908,7 @@ async function deployApplication() {
 ### Use Case: Advanced error handling
 
 ```javascript
-const { runJar, JavaRunnerError } = require('node-java-runner');
+const { runJar, JavaRunnerError } = require('java-js-node');
 
 async function safeJarExecution() {
     try {

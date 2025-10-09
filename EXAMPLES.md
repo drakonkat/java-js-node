@@ -29,7 +29,7 @@ All examples strictly follow the project's security rules:
 **Scenario**: Enterprise CI/CD system for automated build, test and deployment of multi-module Java applications.
 
 ```javascript
-const { NodeJavaRunner, JavaRunnerError } = require('node-java-runner');
+const { NodeJavaRunner, JavaRunnerError } = require('java-js-runner');
 const fs = require('fs-extra');
 const path = require('path');
 
@@ -410,7 +410,7 @@ module.exports = { CIDEPipeline, runCIDEPipeline };
 **Scenario**: Advanced orchestration system for Java microservices with dependency management, health checks and circuit breaker.
 
 ```javascript
-const { NodeJavaRunner, JavaRunnerError } = require('node-java-runner');
+const { NodeJavaRunner, JavaRunnerError } = require('java-js-runner');
 const fs = require('fs-extra');
 const path = require('path');
 const http = require('http');
@@ -929,7 +929,7 @@ module.exports = { MicroserviceOrchestrator, runMicroserviceOrchestration };
 **Scenario**: Advanced parallel testing system with aggregated report generation, coverage analysis and flaky test management.
 
 ```javascript
-const { NodeJavaRunner, JavaRunnerError } = require('node-java-runner');
+const { NodeJavaRunner, JavaRunnerError } = require('java-js-runner');
 const fs = require('fs-extra');
 const path = require('path');
 
@@ -1412,7 +1412,7 @@ module.exports = { ParallelTestSuite, runParallelTestSuite };
 **Scenario**: Distributed load testing system with multi-node coordination, real-time metrics and performance analysis.
 
 ```javascript
-const { NodeJavaRunner, JavaRunnerError } = require('node-java-runner');
+const { NodeJavaRunner, JavaRunnerError } = require('java-js-runner');
 const fs = require('fs-extra');
 const path = require('path');
 const http = require('http');
@@ -1863,7 +1863,7 @@ module.exports = { DistributedLoadTester, runDistributedLoadTest };
 **Scenario**: Multi-stage data processing pipeline with specialized Java JARs for each processing phase.
 
 ```javascript
-const { NodeJavaRunner, JavaRunnerError } = require('node-java-runner');
+const { NodeJavaRunner, JavaRunnerError } = require('java-js-runner');
 const fs = require('fs-extra');
 const path = require('path');
 
@@ -2307,7 +2307,7 @@ module.exports = { DataProcessingPipeline, runDataProcessingPipeline };
 **Scenario**: Advanced patterns for distributed architectures with service mesh, circuit breaker and observability.
 
 ```javascript
-const { NodeJavaRunner, JavaRunnerError } = require('node-java-runner');
+const { NodeJavaRunner, JavaRunnerError } = require('java-js-runner');
 const fs = require('fs-extra');
 const path = require('path');
 const http = require('http');
