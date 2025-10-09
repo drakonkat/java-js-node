@@ -93,7 +93,14 @@ async function test() {
         console.log('🎉 Il package ha dimostrato flessibilità nel forzare versioni specifiche!');
 
 
-        const check = await runJar('./test/helloworld-1.0.0-SNAPSHOT.jar');
+        const check = await runJar('./test/helloworld-1.0.0-SNAPSHOT.jar', [], {
+            onStdout: (text) => {
+                console.log("STDOUT:" + text);
+            },
+            onStderr: (text) => {
+                console.log("STDERR:" + text);
+            },
+        });
         console.log('Exit code:', check.exitCode);
         console.log('Output:', check.stdout);
 

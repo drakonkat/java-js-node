@@ -1,6 +1,6 @@
 {
-  "name": "node-java-runner",
-  "version": "2.0.0",
+  "name": "java-js-node",
+  "version": "1.0.0",
   "description": "A Node.js module to run Java JAR files from URLs or local paths with enhanced features",
   "main": "index.js",
   "scripts": {
@@ -16,7 +16,7 @@
     "download",
     "execute"
   ],
-  "author": "NodeJavaRunner Team",
+  "author": "TND Team",
   "license": "ISC",
   "dependencies": {
     "fs-extra": "^11.2.0",

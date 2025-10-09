@@ -26,11 +26,15 @@ class NodeJavaRunnerAPI {
      * Runs a JAR file with specified arguments using default configuration
      * @param {string} jarPath - Path to JAR file (local or URL)
      * @param {string[]} args - Arguments to pass to JAR
+     * @param {Object} options - Listener options
+     * @param {Function} options.onStdout - Callback function for stdout data (data) => void
+     * @param {Function} options.onStderr - Callback function for stderr data (data) => void
+     * @param {boolean} options.enableLogging - Whether to capture logs in result (default: true)
      * @returns {Promise<Object>} Execution result with stdout, stderr, and exitCode
      */
-    static async runJar(jarPath, args = []) {
+    static async runJar(jarPath, args = [], options = {}) {
         const runner = new NodeJavaRunner();
-        return runner.runJar(jarPath, args);
+        return runner.runJar(jarPath, args, options);
     }
 
     /**

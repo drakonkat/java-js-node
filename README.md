@@ -4,203 +4,764 @@
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D14.0.0-brightgreen.svg)](https://nodejs.org/)
 
-Un modulo Node.js avanzato per eseguire file JAR Java da percorsi locali o URL con funzionalità avanzate di auto-download JRE, caching intelligente e validazione automatica.
+An advanced Node.js module for running Java JAR files from local paths or URLs with advanced JRE auto-download features, intelligent caching, and automatic validation.
 
-## 🚀 Caratteristiche
+## 🚀 Features
 
-- ✅ **Esecuzione JAR flessibile**: Supporta percorsi locali e URL remoti
-- ✅ **Auto-download JRE**: Scarica automaticamente l'ambiente Java Runtime se non presente
-- ✅ **Multi-piattaforma**: Windows, macOS e Linux
-- ✅ **Versioni Java multiple**: Supporta Java 8, 11, 17, 21 e altre versioni
-- ✅ **Caching intelligente**: Riutilizza JRE scaricati per esecuzioni successive
-- ✅ **Validazione JAR**: Verifica automatica dell'integrità dei file JAR
-- ✅ **Logging di debug**: Monitoraggio dettagliato delle operazioni
-- ✅ **Gestione errori avanzata**: Errori specifici e informativi
-- ✅ **Configurazione flessibile**: Variabili d'ambiente e opzioni personalizzate
+- ✅ **Flexible JAR execution**: Supports local paths and remote URLs
+- ✅ **Auto-download JRE**: Automatically downloads the Java Runtime Environment if not present
+- ✅ **Cross-platform**: Windows, macOS and Linux
+- ✅ **Multiple Java versions**: Supports Java 8, 11, 17, 21 and other versions
+- ✅ **Intelligent caching**: Reuses downloaded JREs for subsequent executions
+- ✅ **JAR validation**: Automatic verification of JAR file integrity
+- ✅ **Debug logging**: Detailed monitoring of operations
+- ✅ **Advanced error handling**: Specific and informative errors
+- ✅ **Flexible configuration**: Environment variables and custom options
 
-## 📦 Installazione
+## 📦 Installation
 
 ```bash
 npm install node-java-runner
 ```
 
-### Requisiti di sistema
+### System Requirements
 
 - **Node.js**: >= 14.0.0
-- **Sistema operativo**: Windows, macOS, o Linux
-- **Architettura**: x64, ARM64, o ARM
-- **Spazio disco**: ~100MB per JRE scaricato
+- **Operating System**: Windows, macOS, or Linux
+- **Architecture**: x64, ARM64, or ARM
+- **Disk Space**: ~100MB for downloaded JRE
 
-## 🎯 Utilizzo rapido
+## 🎯 Quick Start
 
 ```javascript
 const { runJar } = require('node-java-runner');
 
-// Esegui un JAR locale
+// Run a local JAR
 const result = await runJar('./test/helloworld-1.0.0-SNAPSHOT.jar');
 console.log('Exit code:', result.exitCode);
 console.log('Output:', result.stdout);
 ```
 
-## 📖 Utilizzo avanzato
+## 💡 Practical Examples
 
-### Configurazione personalizzata
+### 1. Basic Examples
+
+#### Hello World - The first step
+```javascript
+const { runJar } = require('node-java-runner');
+
+// Basic execution with security validation
+async function helloWorld() {
+    // ✅ JAR validation mandatory for security
+    const isValid = await runJar.validateJar('./test/helloworld-1.0.0-SNAPSHOT.jar');
+    if (!isValid) {
+        throw new Error('JAR unsafe or corrupted');
+    }
+
+    const result = await runJar('./test/helloworld-1.0-SNAPSHOT.jar');
+    console.log('Exit code:', result.exitCode);
+    console.log('Output:', result.stdout);
+}
+```
+
+#### JAR with simple arguments
+```javascript
+const { runJar } = require('node-java-runner');
+
+async function runWithArgs() {
+    // Run JAR with configuration parameters
+    const result = await runJar('./my-app.jar', ['--config', 'dev.json', '--debug']);
+    console.log('Application executed with code:', result.exitCode);
+}
+```
+
+### 2. Single JAR Execution
+
+#### Spring Boot web application
+```javascript
+const { runJar } = require('node-java-runner');
+
+async function startSpringApp() {
+    console.log('🚀 Starting Spring Boot application...');
+
+    // ✅ Mandatory validation before execution
+    const isValid = await runJar.validateJar('./target/spring-app.jar');
+    if (!isValid) {
+        throw new Error('Invalid Spring Boot JAR');
+    }
+
+    // Run with production configuration
+    const result = await runJar('./target/spring-app.jar', [
+        '--spring.profiles.active=prod',
+        '--server.port=8080'
+    ]);
+
+    if (result.exitCode === 0) {
+        console.log('✅ Spring Boot started successfully');
+    } else {
+        console.error('❌ Startup error:', result.stderr);
+    }
+}
+```
+
+#### Batch processing with validation
+```javascript
+const { runJar } = require('node-java-runner');
+
+async function processBatch() {
+    // ✅ Always validate before execution
+    const isValid = await runJar.validateJar('./batch-processor.jar');
+    if (!isValid) {
+        throw new Error('Invalid processor JAR');
+    }
+
+    // Process files with specific parameters
+    const result = await runJar('./batch-processor.jar', [
+        '--input', './data/input.csv',
+        '--output', './data/output.csv',
+        '--batch-size', '1000'
+    ]);
+
+    console.log('Batch completed with exit code:', result.exitCode);
+}
+```
+
+### 3. Multiple JAR Execution
+
+#### Sequential Pattern - One after another
+```javascript
+const { create } = require('node-java-runner');
+
+async function sequentialExecution() {
+    const runner = create({ debug: true });
+
+    const jars = [
+        { path: './init-database.jar', args: ['--setup'] },
+        { path: './load-data.jar', args: ['--import'] },
+        { path: './process-data.jar', args: ['--transform'] },
+        { path: './cleanup.jar', args: ['--finalize'] }
+    ];
+
+    for (const jar of jars) {
+        console.log(`Executing: ${jar.path}`);
+
+        // ✅ Validation for each JAR
+        const isValid = await runner.validateJar(jar.path);
+        if (!isValid) {
+            throw new Error(`Invalid JAR ${jar.path}`);
+        }
+
+        const result = await runner.runJar(jar.path, jar.args);
+        if (result.exitCode !== 0) {
+            throw new Error(`Error in ${jar.path}: ${result.stderr}`);
+        }
+
+        console.log(`✅ ${jar.path} completed`);
+    }
+
+    console.log('🎉 Sequential pipeline completed!');
+}
+```
+
+#### Parallel Pattern - Simultaneous execution
+```javascript
+const { create } = require('node-java-runner');
+
+async function parallelExecution() {
+    const runner = create({ debug: true });
+
+    const services = [
+        { name: 'auth-service', jar: './auth.jar', args: ['--port', '8081'] },
+        { name: 'user-service', jar: './users.jar', args: ['--port', '8082'] },
+        { name: 'notification-service', jar: './notifications.jar', args: ['--port', '8083'] }
+    ];
+
+    console.log('🚀 Starting services in parallel...');
+
+    // Execute all services simultaneously
+    const promises = services.map(async (service) => {
+        console.log(`Starting ${service.name}...`);
+
+        // ✅ Mandatory validation
+        const isValid = await runner.validateJar(service.jar);
+        if (!isValid) {
+            throw new Error(`Invalid ${service.name} JAR`);
+        }
+
+        const result = await runner.runJar(service.jar, service.args);
+        return { service: service.name, result };
+    });
+
+    try {
+        const results = await Promise.all(promises);
+
+        results.forEach(({ service, result }) => {
+            if (result.exitCode === 0) {
+                console.log(`✅ ${service} started successfully`);
+            } else {
+                console.error(`❌ Error in ${service}:`, result.stderr);
+            }
+        });
+    } catch (error) {
+        console.error('Error in parallel startup:', error.message);
+    }
+}
+```
+
+### 4. Enterprise Integration
+
+#### CI/CD Pipeline with validation and testing
+```javascript
+const { create, validateJar } = require('node-java-runner');
+
+async function cicdPipeline() {
+    const runner = create({
+        debug: true,
+        jreMajor: 17,
+        workdir: './build/runtime'
+    });
+
+    const jarPath = './target/application.jar';
+
+    console.log('🔄 Starting CI/CD pipeline...\n');
+
+    // 1. ✅ Validate built JAR
+    console.log('1️⃣ JAR validation...');
+    const isValid = await validateJar(jarPath);
+    if (!isValid) {
+        throw new Error('Invalid built JAR - build failed');
+    }
+    console.log('✅ JAR valid\n');
+
+    // 2. Unit tests
+    console.log('2️⃣ Running unit tests...');
+    const testResult = await runner.runJar(jarPath, ['--test', '--unit']);
+    if (testResult.exitCode !== 0) {
+        throw new Error('Unit tests failed');
+    }
+    console.log('✅ Unit tests passed\n');
+
+    // 3. Integration tests
+    console.log('3️⃣ Running integration tests...');
+    const integrationResult = await runner.runJar(jarPath, ['--test', '--integration']);
+    if (integrationResult.exitCode !== 0) {
+        throw new Error('Integration tests failed');
+    }
+    console.log('✅ Integration tests passed\n');
+
+    // 4. Deploy to staging
+    console.log('4️⃣ Deploy to staging environment...');
+    await runner.runJar(jarPath, ['--deploy', '--env', 'staging']);
+    console.log('✅ Staging deploy completed\n');
+
+    // 5. End-to-end tests
+    console.log('5️⃣ Running E2E tests...');
+    const e2eResult = await runner.runJar(jarPath, ['--test', '--e2e']);
+    if (e2eResult.exitCode !== 0) {
+        throw new Error('E2E tests failed');
+    }
+    console.log('✅ E2E tests passed\n');
+
+    console.log('🎉 CI/CD pipeline completed successfully!');
+}
+```
+
+#### Microservices with advanced error handling
+```javascript
+const { create, JavaRunnerError } = require('node-java-runner');
+
+class ServiceManager {
+    constructor() {
+        this.runner = create({
+            debug: true,
+            jreMajor: 17
+        });
+        this.services = new Map();
+    }
+
+    async startService(name, jarPath, args = []) {
+        try {
+            console.log(`🚀 Starting service ${name}...`);
+
+            // ✅ Mandatory validation
+            const isValid = await this.runner.validateJar(jarPath);
+            if (!isValid) {
+                throw new JavaRunnerError(`Invalid JAR ${name}`, 'INVALID_JAR');
+            }
+
+            const result = await this.runner.runJar(jarPath, args);
+            this.services.set(name, { status: 'running', result });
+
+            console.log(`✅ Service ${name} started`);
+            return result;
+
+        } catch (error) {
+            this.services.set(name, { status: 'error', error: error.message });
+            console.error(`❌ Error starting ${name}:`, error.message);
+            throw error;
+        }
+    }
+
+    async stopService(name) {
+        if (this.services.has(name)) {
+            this.services.delete(name);
+            console.log(`🛑 Service ${name} stopped`);
+        }
+    }
+
+    getStatus() {
+        return Array.from(this.services.entries()).map(([name, service]) => ({
+            name,
+            status: service.status,
+            exitCode: service.result?.exitCode
+        }));
+    }
+}
+
+async function manageMicroservices() {
+    const manager = new ServiceManager();
+
+    try {
+        // Start core services
+        await manager.startService('auth-service', './auth.jar', ['--port', '8081']);
+        await manager.startService('user-service', './users.jar', ['--port', '8082']);
+        await manager.startService('api-gateway', './gateway.jar', ['--port', '8080']);
+
+        console.log('\n📊 Service status:');
+        console.log(manager.getStatus());
+
+    } catch (error) {
+        console.error('\n❌ Error in microservice management:', error.message);
+
+        // Cleanup services in case of error
+        console.log('🧹 Service cleanup...');
+        await manager.stopService('auth-service');
+        await manager.stopService('user-service');
+        await manager.stopService('api-gateway');
+    }
+}
+```
+
+These practical examples show how to use Node Java Runner in real scenarios, from simple JAR execution to complex enterprise pipeline management. Each example follows the project's security rules with mandatory JAR validation and appropriate error handling.
+
+## 📖 Advanced Usage
+
+### Custom Configuration
 
 ```javascript
 const { create } = require('node-java-runner');
 
-// Crea un'istanza con opzioni personalizzate
+// Create an instance with custom options
 const runner = create({
-    workdir: './custom-runtime',    // Directory di lavoro personalizzata
-    jreMajor: 17,                   // Versione Java specifica
-    javaPath: '/custom/java/path',  // Percorso Java personalizzato
-    debug: true                     // Abilita logging di debug
+    workdir: './custom-runtime',    // Custom working directory
+    jreMajor: 17,                   // Specific Java version
+    javaPath: '/custom/java/path',  // Custom Java path
+    debug: true                     // Enable debug logging
 });
 ```
 
-### Esecuzione con argomenti
+### Execution with Arguments
 
 ```javascript
-// Esegui JAR con argomenti
+// Run JAR with arguments
 const result = await runner.runJar('./my-app.jar', ['--port', '8080', '--env', 'production']);
 ```
 
-### Validazione JAR
+### JAR Validation
 
 ```javascript
-// Verifica se un file è un JAR valido
+// Verify if a file is a valid JAR
 const isValid = await runner.validateJar('./app.jar');
 if (isValid) {
-    console.log('✅ JAR valido');
+    console.log('✅ Valid JAR');
 }
 ```
 
-### Controllo versione Java
+### Java Version Check
 
 ```javascript
-// Controlla l'installazione Java
+// Check Java installation
 const javaInfo = await runner.checkJavaVersion();
-console.log(`Java ${javaInfo.version} trovato in: ${javaInfo.path}`);
+console.log(`Java ${javaInfo.version} found at: ${javaInfo.path}`);
 ```
+
+## 🎯 Examples with Listeners for Real-Time Logging
+
+Listeners allow you to capture JAR output in real-time during execution, useful for advanced logging, monitoring, and integration with external systems.
+
+### Basic Listener - Console Logging
+
+```javascript
+const { create } = require('node-java-runner');
+
+async function esempioListenerBasico() {
+   // Create the runner with custom configuration
+   const runner = create({
+       debug: true,
+       jreMajor: 17
+   });
+
+   // Initialize with the correct pattern
+   await runner.init({
+       workdir: './runtime',
+       minimumVersion: 17
+   });
+
+   console.log('🚀 Starting JAR with basic listener...\n');
+
+   // Run JAR with listener for real-time logging
+   const result = await runner.runJar('./test/helloworld-1.0.0-SNAPSHOT.jar', [], {
+       onStdout: (data) => {
+           console.log(`📤 STDOUT: ${data.trim()}`);
+       },
+       onStderr: (data) => {
+           console.log(`⚠️ STDERR: ${data.trim()}`);
+       }
+   });
+
+   console.log(`\n✅ Execution completed - Exit code: ${result.exitCode}`);
+}
+```
+
+### Advanced Listener - Logging with Timestamp and Categorization
+
+```javascript
+const { create } = require('node-java-runner');
+
+async function esempioListenerAvanzato() {
+   const runner = create({
+       debug: true,
+       jreMajor: 17
+   });
+
+   await runner.init({
+       workdir: './runtime'
+   });
+
+   const logs = [];
+   let startTime = Date.now();
+
+   console.log('🔍 Starting JAR with advanced listener...\n');
+
+   const result = await runner.runJar('./test/helloworld-1.0.0-SNAPSHOT.jar', [], {
+       onStdout: (data) => {
+           const timestamp = new Date().toISOString();
+           const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+           logs.push({ type: 'INFO', timestamp, elapsed, data: data.trim() });
+           console.log(`[${timestamp}] [${elapsed}s] 📤 ${data.trim()}`);
+       },
+       onStderr: (data) => {
+           const timestamp = new Date().toISOString();
+           const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+           logs.push({ type: 'ERROR', timestamp, elapsed, data: data.trim() });
+           console.log(`[${timestamp}] [${elapsed}s] ❌ ${data.trim()}`);
+       }
+   });
+
+   // Post-execution analysis
+   const errors = logs.filter(log => log.type === 'ERROR');
+   const totalTime = ((Date.now() - startTime) / 1000).toFixed(2);
+
+   console.log(`\n📊 Execution statistics:`);
+   console.log(`   ⏱️ Total time: ${totalTime}s`);
+   console.log(`   📝 Total logs: ${logs.length}`);
+   console.log(`   ❌ Errors: ${errors.length}`);
+   console.log(`   ✅ Exit code: ${result.exitCode}`);
+}
+```
+
+### Init Integration - Custom Logger
+
+```javascript
+const { create } = require('node-java-runner');
+const fs = require('fs').promises;
+
+class CustomLogger {
+   constructor(logFile) {
+       this.logFile = logFile;
+       this.startTime = Date.now();
+   }
+
+   async log(level, message) {
+       const timestamp = new Date().toISOString();
+       const elapsed = ((Date.now() - this.startTime) / 1000).toFixed(2);
+       const logEntry = `[${timestamp}] [${elapsed}s] [${level}] ${message}\n`;
+
+       console.log(logEntry.trim());
+
+       // Save to file
+       try {
+           await fs.appendFile(this.logFile, logEntry);
+       } catch (error) {
+           console.error(`Error saving log: ${error.message}`);
+       }
+   }
+
+   info(message) { return this.log('INFO', message); }
+   error(message) { return this.log('ERROR', message); }
+   warn(message) { return this.log('WARN', message); }
+}
+
+async function esempioIntegrazioneInit() {
+   const runner = create({
+       debug: true,
+       jreMajor: 17
+   });
+
+   // Complete init() pattern with configuration
+   await runner.init({
+       workdir: './runtime',
+       minimumVersion: 17,
+       jreMajor: 17
+   });
+
+   const logger = new CustomLogger('./logs/app-runtime.log');
+
+   console.log('🔧 Starting JAR with custom logger...\n');
+
+   const result = await runner.runJar('./test/helloworld-1.0.0-SNAPSHOT.jar', [], {
+       onStdout: async (data) => {
+           await logger.info(`Application: ${data.trim()}`);
+       },
+       onStderr: async (data) => {
+           await logger.error(`Application Error: ${data.trim()}`);
+       }
+   });
+
+   await logger.info(`Execution completed with exit code: ${result.exitCode}`);
+
+   console.log(`\n✅ Logs saved in: ./logs/app-runtime.log`);
+   console.log(`📊 Final exit code: ${result.exitCode}`);
+}
+```
+
+### Practical Use Case - Performance Monitoring with Metrics
+
+```javascript
+const { create } = require('node-java-runner');
+
+class PerformanceMonitor {
+   constructor() {
+       this.metrics = {
+           startTime: null,
+           endTime: null,
+           memoryUsage: [],
+           cpuUsage: [],
+           logCount: 0,
+           errorCount: 0
+       };
+   }
+
+   start() {
+       this.metrics.startTime = Date.now();
+       console.log('📊 Performance monitoring started');
+   }
+
+   recordMemory() {
+       const usage = process.memoryUsage();
+       this.metrics.memoryUsage.push({
+           timestamp: Date.now(),
+           rss: Math.round(usage.rss / 1024 / 1024), // MB
+           heapUsed: Math.round(usage.heapUsed / 1024 / 1024) // MB
+       });
+   }
+
+   log(type, data) {
+       this.metrics.logCount++;
+       if (type === 'ERROR') {
+           this.metrics.errorCount++;
+       }
+
+       const elapsed = this.metrics.startTime ?
+           ((Date.now() - this.metrics.startTime) / 1000).toFixed(2) : '0.00';
+
+       console.log(`[${elapsed}s] ${type === 'ERROR' ? '❌' : '📤'} ${data.trim()}`);
+   }
+
+   end() {
+       this.metrics.endTime = Date.now();
+       this.printReport();
+   }
+
+   printReport() {
+       const totalTime = ((this.metrics.endTime - this.metrics.startTime) / 1000).toFixed(2);
+       const avgMemory = this.metrics.memoryUsage.length > 0 ?
+           Math.round(this.metrics.memoryUsage.reduce((sum, m) => sum + m.heapUsed, 0) / this.metrics.memoryUsage.length) : 0;
+
+       console.log('\n📊 PERFORMANCE REPORT');
+       console.log('='.repeat(50));
+       console.log(`⏱️ Execution time: ${totalTime}s`);
+       console.log(`📝 Total logs: ${this.metrics.logCount}`);
+       console.log(`❌ Errors: ${this.metrics.errorCount}`);
+       console.log(`🧠 Average memory: ${avgMemory} MB`);
+       console.log(`📊 Memory samples: ${this.metrics.memoryUsage.length}`);
+       console.log('='.repeat(50));
+   }
+}
+
+async function esempioMonitoraggioPerformance() {
+   const runner = create({
+       debug: true,
+       jreMajor: 17
+   });
+
+   // Optimized init() pattern with configuration
+   await runner.init({
+       workdir: './runtime',
+       minimumVersion: 17
+   });
+
+   const monitor = new PerformanceMonitor();
+   monitor.start();
+
+   // Interval for memory sampling every 500ms
+   const memoryInterval = setInterval(() => {
+       monitor.recordMemory();
+   }, 500);
+
+   console.log('⚡ Starting JAR with performance monitoring...\n');
+
+   const result = await runner.runJar('./test/helloworld-1.0.0-SNAPSHOT.jar', [], {
+       onStdout: (data) => monitor.log('INFO', data),
+       onStderr: (data) => monitor.log('ERROR', data)
+   });
+
+   clearInterval(memoryInterval);
+   monitor.end();
+
+   console.log(`\n🎯 Exit code: ${result.exitCode}`);
+   console.log(`📈 Detailed metrics available in monitor.metrics`);
+}
+```
+
+These examples show how to use listeners for:
+
+- **Real-time logging** during JAR execution
+- **Advanced categorization and formatting** of logs
+- **Integration with custom logging systems**
+- **Performance monitoring** during execution
+- **init() pattern** for optimal Java runtime configuration
+
+Listeners are particularly useful for applications that require continuous monitoring, advanced debugging, or integration with enterprise logging systems.
 
 ## 🔧 API Reference
 
-### Metodi statici (per utilizzo rapido)
+### Static Methods (for quick usage)
 
 #### `runJar(jarPath, args = [])`
 
-Esegue un file JAR con gli argomenti specificati.
+Executes a JAR file with the specified arguments.
 
-**Parametri:**
-- `jarPath` (string): Percorso del file JAR (locale o URL)
-- `args` (string[]): Array di argomenti da passare al JAR
+**Parameters:**
+- `jarPath` (string): Path to the JAR file (local or URL)
+- `args` (string[]): Array of arguments to pass to the JAR
 
-**Restituisce:** `Promise<Object>`
+**Returns:** `Promise<Object>`
 ```javascript
 {
-    stdout: string,    // Output standard
-    stderr: string,    // Errori standard
-    exitCode: number   // Codice di uscita del processo
+    stdout: string,    // Standard output
+    stderr: string,    // Standard errors
+    exitCode: number   // Process exit code
 }
 ```
 
-**Esempio:**
+**Example:**
 ```javascript
 const result = await runJar('./my-app.jar', ['--config', 'prod.json']);
 ```
 
 #### `validateJar(jarPath)`
 
-Valida se un file è un JAR valido.
+Validates if a file is a valid JAR.
 
-**Parametri:**
-- `jarPath` (string): Percorso del file JAR
+**Parameters:**
+- `jarPath` (string): Path to the JAR file
 
-**Restituisce:** `Promise<boolean>`
+**Returns:** `Promise<boolean>`
 
-**Esempio:**
+**Example:**
 ```javascript
 const isValid = await validateJar('./application.jar');
 ```
 
 #### `findJavaPath()`
 
-Trova il percorso dell'eseguibile Java nel sistema.
+Finds the path to the Java executable in the system.
 
-**Restituisce:** `Promise<string|null>`
+**Returns:** `Promise<string|null>`
 
-**Esempio:**
+**Example:**
 ```javascript
 const javaPath = await findJavaPath();
 if (javaPath) {
-    console.log('Java trovato in:', javaPath);
+    console.log('Java found at:', javaPath);
 }
 ```
 
 #### `checkJavaVersion()`
 
-Controlla la versione Java installata.
+Checks the installed Java version.
 
-**Restituisce:** `Promise<Object>`
+**Returns:** `Promise<Object>`
 ```javascript
 {
-    path: string,      // Percorso dell'eseguibile Java
-    version: string,   // Versione Java
-    available: boolean // Disponibilità
+    path: string,      // Path to Java executable
+    version: string,   // Java version
+    available: boolean // Availability
 }
 ```
 
-**Esempio:**
+**Example:**
 ```javascript
 const info = await checkJavaVersion();
-console.log(`Java ${info.version} in ${info.path}`);
+console.log(`Java ${info.version} at ${info.path}`);
 ```
 
-### Classe NodeJavaRunner
+### NodeJavaRunner Class
 
 #### `constructor(options = {})`
 
-Crea una nuova istanza di NodeJavaRunner.
+Creates a new NodeJavaRunner instance.
 
-**Opzioni:**
-- `workdir` (string): Directory di lavoro per download e cache (default: `./runtime`)
-- `jreMajor` (number): Versione principale Java da utilizzare (default: 17)
-- `javaPath` (string): Percorso personalizzato dell'eseguibile Java
-- `debug` (boolean): Abilita logging di debug (default: false)
+**Options:**
+- `workdir` (string): Working directory for downloads and cache (default: `./runtime`)
+- `jreMajor` (number): Major Java version to use (default: 17)
+- `javaPath` (string): Custom path to Java executable
+- `debug` (boolean): Enable debug logging (default: false)
 
 #### `runJar(jarPath, args = [])`
 
-Esegue un file JAR con gli argomenti specificati.
+Executes a JAR file with the specified arguments.
 
 #### `validateJar(jarPath)`
 
-Valida un file JAR.
+Validates a JAR file.
 
 #### `findJavaPath()`
 
-Trova il percorso Java nel sistema.
+Finds the Java path in the system.
 
 #### `checkJavaVersion()`
 
-Controlla la versione Java.
+Checks the Java version.
 
-## ⚙️ Configurazione
+## ⚙️ Configuration
 
-### Variabili d'ambiente
+### Environment Variables
 
-Il modulo supporta le seguenti variabili d'ambiente per la configurazione:
+The module supports the following environment variables for configuration:
 
-| Variabile | Descrizione | Default |
-|-----------|-------------|---------|
-| `JAVA_RUNNER_WORKDIR` | Directory di lavoro personalizzata | `./runtime` |
-| `JAVA_RUNNER_JRE_MAJOR` | Versione principale Java | `17` |
-| `JAVA_RUNNER_DEBUG` | Abilita logging di debug | `false` |
-| `JAVA_HOME` | Directory di installazione Java personalizzata | - |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `JAVA_RUNNER_WORKDIR` | Custom working directory | `./runtime` |
+| `JAVA_RUNNER_JRE_MAJOR` | Major Java version | `17` |
+| `JAVA_RUNNER_DEBUG` | Enable debug logging | `false` |
+| `JAVA_HOME` | Custom Java installation directory | - |
 
-### Esempio di configurazione tramite environment
+### Environment Configuration Example
 
 ```bash
-# Configurazione tramite variabili d'ambiente
+# Configuration via environment variables
 export JAVA_RUNNER_DEBUG=true
 export JAVA_RUNNER_WORKDIR=/tmp/java-runner
 export JAVA_RUNNER_JRE_MAJOR=11
@@ -211,12 +772,12 @@ node my-app.js
 
 ## 🔍 Troubleshooting
 
-### Java non trovato
+### Java Not Found
 
-**Problema:** Il sistema non riesce a trovare Java.
+**Problem:** The system cannot find Java.
 
-**Soluzioni:**
-1. Installa Java manualmente:
+**Solutions:**
+1. Install Java manually:
    ```bash
    # Ubuntu/Debian
    sudo apt-get install openjdk-17-jre
@@ -227,88 +788,88 @@ node my-app.js
    # macOS
    brew install openjdk@17
 
-   # Windows (usando Chocolatey)
+   # Windows (using Chocolatey)
    choco install openjdk17
    ```
 
-2. Imposta `JAVA_HOME`:
+2. Set `JAVA_HOME`:
    ```bash
    export JAVA_HOME=/path/to/java
    ```
 
-3. Usa configurazione personalizzata:
+3. Use custom configuration:
    ```javascript
    const runner = create({
        javaPath: '/custom/java/path'
    });
    ```
 
-### JAR non valido
+### Invalid JAR
 
-**Problema:** Il file specificato non è un JAR valido.
+**Problem:** The specified file is not a valid JAR.
 
-**Soluzioni:**
-1. Verifica che il file abbia estensione `.jar`
-2. Controlla che il file non sia corrotto
-3. Usa la validazione prima dell'esecuzione:
+**Solutions:**
+1. Verify that the file has `.jar` extension
+2. Check that the file is not corrupted
+3. Use validation before execution:
    ```javascript
    const isValid = await validateJar('./app.jar');
    if (!isValid) {
-       throw new Error('JAR non valido');
+       throw new Error('Invalid JAR');
    }
    ```
 
-### Spazio insufficiente
+### Insufficient Space
 
-**Problema:** Download JRE fallito per mancanza di spazio.
+**Problem:** JRE download failed due to lack of space.
 
-**Soluzioni:**
-1. Libera spazio su disco
-2. Usa una directory di lavoro personalizzata con più spazio:
+**Solutions:**
+1. Free up disk space
+2. Use a custom working directory with more space:
    ```javascript
    const runner = create({
        workdir: '/path/with/more/space'
    });
    ```
 
-### Permessi insufficienti
+### Insufficient Permissions
 
-**Problema:** Impossibile scaricare o estrarre JRE.
+**Problem:** Unable to download or extract JRE.
 
-**Soluzioni:**
-1. Controlla i permessi della directory di lavoro
-2. Usa una directory scrivibile:
+**Solutions:**
+1. Check the permissions of the working directory
+2. Use a writable directory:
    ```javascript
    const runner = create({
        workdir: process.env.HOME + '/java-runner'
    });
    ```
 
-## 🚀 Esempi avanzati
+## 🚀 Advanced Examples
 
-### Caso d'uso: Server web con JAR remoto
+### Use Case: Web server with remote JAR
 
 ```javascript
 const { runJar } = require('node-java-runner');
 
 async function startRemoteServer() {
     try {
-        // Scarica ed esegui JAR da URL
+        // Download and run JAR from URL
         const result = await runJar('https://example.com/app.jar', ['--server', '--port', '3000']);
 
         if (result.exitCode === 0) {
-            console.log('Server avviato con successo');
+            console.log('Server started successfully');
             console.log(result.stdout);
         } else {
-            console.error('Errore nell\'avvio del server:', result.stderr);
+            console.error('Server startup error:', result.stderr);
         }
     } catch (error) {
-        console.error('Errore:', error.message);
+        console.error('Error:', error.message);
     }
 }
 ```
 
-### Caso d'uso: Pipeline CI/CD
+### Use Case: CI/CD Pipeline
 
 ```javascript
 const { create, validateJar } = require('node-java-runner');
@@ -320,31 +881,31 @@ async function deployApplication() {
         workdir: './build/runtime'
     });
 
-    // 1. Valida il JAR buildato
+    // 1. Validate the built JAR
     const jarPath = './target/app-1.0.0.jar';
     const isValid = await validateJar(jarPath);
 
     if (!isValid) {
-        throw new Error('JAR buildato non valido');
+        throw new Error('Invalid built JAR');
     }
 
-    // 2. Esegui test di integrazione
-    console.log('Esecuzione test di integrazione...');
+    // 2. Run integration tests
+    console.log('Running integration tests...');
     const testResult = await runner.runJar(jarPath, ['--test', '--integration']);
 
     if (testResult.exitCode !== 0) {
-        throw new Error('Test di integrazione falliti');
+        throw new Error('Integration tests failed');
     }
 
-    // 3. Deploy in produzione
-    console.log('Deploy in produzione...');
+    // 3. Deploy to production
+    console.log('Deploying to production...');
     await runner.runJar(jarPath, ['--deploy', '--env', 'prod']);
 
-    console.log('Deploy completato con successo!');
+    console.log('Deploy completed successfully!');
 }
 ```
 
-### Caso d'uso: Gestione errori avanzata
+### Use Case: Advanced error handling
 
 ```javascript
 const { runJar, JavaRunnerError } = require('node-java-runner');
@@ -354,28 +915,28 @@ async function safeJarExecution() {
         const result = await runJar('./app.jar');
 
         if (result.exitCode === 0) {
-            console.log('Esecuzione completata');
+            console.log('Execution completed');
         } else {
-            console.warn(`JAR terminato con codice ${result.exitCode}`);
+            console.warn(`JAR terminated with code ${result.exitCode}`);
         }
 
     } catch (error) {
         if (error instanceof JavaRunnerError) {
             switch (error.code) {
                 case 'JAVA_NOT_FOUND':
-                    console.error('Java non installato. Installa Java o controlla JAVA_HOME');
+                    console.error('Java not installed. Install Java or check JAVA_HOME');
                     break;
                 case 'JAR_NOT_FOUND':
-                    console.error('File JAR non trovato:', error.message);
+                    console.error('JAR file not found:', error.message);
                     break;
                 case 'INVALID_JAR_FORMAT':
-                    console.error('Il file specificato non è un JAR valido');
+                    console.error('The specified file is not a valid JAR');
                     break;
                 default:
-                    console.error('Errore sconosciuto:', error.message);
+                    console.error('Unknown error:', error.message);
             }
         } else {
-            console.error('Errore imprevisto:', error.message);
+            console.error('Unexpected error:', error.message);
         }
     }
 }
@@ -385,25 +946,25 @@ async function safeJarExecution() {
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
-### Come contribuire
+### How to Contribute
 
-1. Fork il progetto
-2. Crea un branch per la tua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit delle tue modifiche (`git commit -m 'Add some AmazingFeature'`)
-4. Push del branch (`git push origin feature/AmazingFeature`)
-5. Apri una Pull Request
+1. Fork the project
+2. Create a branch for your feature (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-### Linee guida per il sviluppo
+### Development Guidelines
 
-- Mantieni la compatibilità con Node.js >= 14.0.0
-- Aggiungi test per nuove funzionalità
-- Aggiorna la documentazione per modifiche API
-- Segui le convenzioni di codice esistenti
-- Assicurati che tutti i test passino
+- Maintain compatibility with Node.js >= 14.0.0
+- Add tests for new features
+- Update documentation for API changes
+- Follow existing code conventions
+- Ensure all tests pass
 
 ## 📝 License
 
-Questo progetto è distribuito sotto licenza **ISC**.
+This project is distributed under the **ISC** license.
 
 ```
 ISC License
@@ -425,12 +986,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ---
 
-## 📞 Supporto
+## 📞 Support
 
-Se incontri problemi o hai domande:
+If you encounter problems or have questions:
 
-1. Controlla la sezione [Troubleshooting](#-troubleshooting)
-2. Consulta gli esempi in `example-usage.js`
-3. Apri una issue su GitHub con dettagli sul problema
+1. Check the [Troubleshooting](#-troubleshooting) section
+2. Review the examples in `example-usage.js`
+3. Open an issue on GitHub with problem details
 
 **Made with ❤️ by NodeJavaRunner Team**
