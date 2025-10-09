@@ -1,0 +1,59 @@
+{
+  "name": "node-java-runner",
+  "version": "2.0.0",
+  "description": "A Node.js module to run Java JAR files from URLs or local paths with enhanced features",
+  "main": "index.js",
+  "scripts": {
+    "test-file": "node test.js",
+    "cleanup-runtime": "node scripts/cleanup-runtime.js",
+    "cleanup-runtime-dry": "node scripts/cleanup-runtime.js --dry-run"
+  },
+  "keywords": [
+    "java",
+    "jar",
+    "runner",
+    "jre",
+    "download",
+    "execute"
+  ],
+  "author": "NodeJavaRunner Team",
+  "license": "ISC",
+  "dependencies": {
+    "fs-extra": "^11.2.0",
+    "tar": "^7.5.1",
+    "extract-zip": "^2.0.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jszip": "^3.10.1"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/test/**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "lib/**/*.js",
+      "index.js",
+      "!test/**"
+    ],
+    "coverageDirectory": "coverage",
+    "coverageReporters": [
+      "text",
+      "lcov",
+      "html"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/test/setup.js",
+      "<rootDir>/test/hooks/runtime-cleanup-hook.js"
+    ],
+    "testTimeout": 30000,
+    "forceExit": true,
+    "clearMocks": true,
+    "resetMocks": true,
+    "restoreMocks": true
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
